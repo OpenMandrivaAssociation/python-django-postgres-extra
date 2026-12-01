@@ -1,0 +1,18 @@
+Django 5.1 removed Options.index_together. Skip that path on Django 6
+instead of raising AttributeError while cloning a model into a schema.
+
+--- a/psqlextra/backend/schema.py
++++ b/psqlextra/backend/schema.py
+@@ -250,9 +250,10 @@
+                     model, tuple(), model._meta.unique_together
+                 )
+ 
+-            if model._meta.index_together:
++            index_together = getattr(model._meta, "index_together", ())
++            if index_together:
+                 self.alter_index_together(
+-                    model, tuple(), model._meta.index_together
++                    model, tuple(), index_together
+                 )
+ 
+             for field in model._meta.local_concrete_fields:  # type: ignore[attr-defined]
